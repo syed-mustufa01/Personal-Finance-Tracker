@@ -1,0 +1,59 @@
+name: mizan
+
+x-api-environment: &api-environment
+  DATABASE_URL: postgresql://mizan:${POSTGRES_PASSWORD}@db:5432/mizan
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Run "npm run setup" first, or copy .env.example to .env and fill it in}
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  # nginx stands in front of the API. Add one for each further proxy.
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:-Mizan <no-reply@example.com>}
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: mizan
+      POSTGRES_DB: mizan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run "npm run setup" first, or copy .env.example to .env and fill it in}
+    # Reachable from this computer only, for local development and the tests.
+    ports: ['127.0.0.1:${POSTGRES_PORT:-5432}:5432']
+    volumes:
+      - data:/var/lib/postgresql
+      - ./docker/create-test-database.sql:/docker-entrypoint-initdb.d/create-test-database.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mizan -d mizan']
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment: *api-environment
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports: ['${WEB_PORT:-8080}:8080']
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  # Adds the demo user: docker compose run --rm seed
+  seed:
+    build: { context: ./backend, target: build }
+    profiles: [tools]
+    command: ['npx', 'tsx', 'prisma/seed.ts']
+    environment:
+      <<: *api-environment
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  data:

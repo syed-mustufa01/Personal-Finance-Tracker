@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+backend/src/generated/
+frontend/test-results/
+frontend/playwright-report/
+.demo-data/
+*.tsbuildinfo
+.demo-secrets.json
+dist-preview/

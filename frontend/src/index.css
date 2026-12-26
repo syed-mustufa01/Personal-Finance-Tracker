@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f5f6f8;
+  --foreground: #0f2038;
+  --card: #ffffff;
+  --card-foreground: #0f2038;
+  --popover: #ffffff;
+  --popover-foreground: #0f2038;
+  --primary: #047857;
+  --primary-foreground: #ffffff;
+  --secondary: #eceff3;
+  --secondary-foreground: #0f2038;
+  --muted: #eef1f4;
+  --muted-foreground: #586579;
+  --accent: #e9edf2;
+  --accent-foreground: #0f2038;
+  --destructive: #c02a37;
+  --destructive-foreground: #ffffff;
+  --border: #dfe4ea;
+  --input: #c3cbd6;
+  --ring: #047857;
+  --warning: #a15c07;
+  --positive: #04724f;
+  /* Meters: the fill says the state, the track is a pale step of it. */
+  --meter-ok: #0a9b6c;
+  --meter-warning: #d98a11;
+  --meter-over: #d13b48;
+  /* Charts. Checked for color vision deficiencies against each surface. */
+  --chart-income: #0a9b6c;
+  --chart-expense: #3b5bb5;
+  --chart-grid: #e6eaef;
+  /* The navy field used for the sidebar, the balance and the public pages. */
+  --navy: #0b1f3a;
+  --navy-raised: #163055;
+  --navy-line: #24426c;
+  --navy-foreground: #f2f6fb;
+  --navy-muted: #a9b9cf;
+  --mint: #5ee0ae;
+  /* How much of a category color is kept. Dark mode mixes in white, so navy and purple stay visible. */
+  --category-keep: 100%;
+  --radius: 0.625rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a1322;
+  --foreground: #e6ecf5;
+  --card: #101c2e;
+  --card-foreground: #e6ecf5;
+  --popover: #15243a;
+  --popover-foreground: #e6ecf5;
+  --primary: #2fc08d;
+  --primary-foreground: #04150f;
+  --secondary: #1b2b44;
+  --secondary-foreground: #e6ecf5;
+  --muted: #17263c;
+  --muted-foreground: #9dabc0;
+  --accent: #1c2d47;
+  --accent-foreground: #e6ecf5;
+  --destructive: #f0717c;
+  --destructive-foreground: #25060a;
+  --border: #22334d;
+  --input: #3a4e6e;
+  --ring: #2fc08d;
+  --warning: #f0b24a;
+  --positive: #4ed3a2;
+  --meter-ok: #2fb886;
+  --meter-warning: #e3a13a;
+  --meter-over: #ea6470;
+  --chart-income: #10a37a;
+  --chart-expense: #6b8fe0;
+  --chart-grid: #1f2f48;
+  --category-keep: 72%;
+  --navy: #0d1a2e;
+  --navy-raised: #1a2c48;
+  --navy-line: #263b5b;
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-positive: var(--positive);
+  --color-meter-ok: var(--meter-ok);
+  --color-meter-warning: var(--meter-warning);
+  --color-meter-over: var(--meter-over);
+  --color-navy: var(--navy);
+  --color-navy-raised: var(--navy-raised);
+  --color-navy-line: var(--navy-line);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-navy-muted: var(--navy-muted);
+  --color-mint: var(--mint);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.015em;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+  /* Recharts gives its svg focus for keyboard use; the panel shows the ring instead. */
+  .recharts-surface:focus {
+    outline: none;
+  }
+}
+
+/* Figures line up in columns and do not jump while they change. */
+@utility figures {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
